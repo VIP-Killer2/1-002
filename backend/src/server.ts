@@ -1,23 +1,19 @@
-
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
-import dotenv from 'dotenv';
 
-dotenv.config();
+import { env } from './config/env.js';
+import { supabase } from './config/supabase.js';
 
 const app = express();
-
-const PORT = Number(process.env.PORT) || 3000;
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 
 app.disable('x-powered-by');
 
 app.use(helmet());
 
 app.use(cors({
-  origin: FRONTEND_URL,
+  origin: env.FRONTEND_URL,
   credentials: true
 }));
 
@@ -38,11 +34,37 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+app.get('/api/health/database', async (_req, res) => {
+  if (!supabase) {
+    return res.status(503).json({
+      status: 'not_connected',
+      message: 'Supabase не налаштований'
+    });
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .select('id')
+    .limit(1);
+
+  if (error) {
+    return res.status(500).json({
+      status: 'error',
+      message: 'Помилка підключення до бази даних'
+    });
+  }
+
+  return res.json({
+    status: 'connected',
+    database: 'Supabase',
+    message: 'Підключення успішне'
+  });
+});
+
 app.get('/api', (_req, res) => {
   res.json({
     name: 'DBR CHERNIHIV RP API',
-    version: '1.0.0',
-    message: 'Сервер працює'
+    version: '1.0.0'
   });
 });
 
@@ -52,6 +74,6 @@ app.use((_req, res) => {
   });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`DBR server started on port ${PORT}`);
+app.listen(env.PORT, '0.0.0.0', () => {
+  console.log(`DBR server started on port ${env.PORT}`);
 });
