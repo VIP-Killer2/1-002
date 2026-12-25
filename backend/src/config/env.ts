@@ -18,7 +18,7 @@ const envSchema = z.object({
 
   SUPABASE_URL: z.string().url().optional().or(z.literal('')),
 
-  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().or(z.literal('')),
 
   TELEGRAM_BOT_TOKEN: z.string().optional(),
 
