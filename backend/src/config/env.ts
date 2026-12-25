@@ -16,7 +16,7 @@ const envSchema = z.object({
     .url()
     .default('http://localhost:5173'),
 
-  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_URL: z.string().url().optional().or(z.literal('')),
 
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
 
